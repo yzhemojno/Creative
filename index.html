@@ -1,0 +1,43 @@
+import { useEffect, useState } from "react";
+import type { MarkersData } from "../types/marker";
+
+interface State {
+  data: MarkersData | null;
+  loading: boolean;
+  error: string | null;
+}
+
+/**
+ * Загружает данные маркеров карты из статического JSON-файла
+ * (public/data/markers.json -> dist/data/markers.json).
+ *
+ * Такой подход намеренно не встраивает данные в JS-бандл:
+ * на PHP-хостинге, где нет возможности пересобирать проект,
+ * достаточно отредактировать этот JSON-файл через FTP/файловый
+ * менеджер, чтобы обновить точки на карте — без npm run build.
+ */
+export function useMarkersData(url: string = "data/markers.json") {
+  const [state, setState] = useState<State>({ data: null, loading: true, error: null });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch(url, { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json: MarkersData) => {
+        if (!cancelled) setState({ data: json, loading: false, error: null });
+      })
+      .catch((err: Error) => {
+        if (!cancelled) setState({ data: null, loading: false, error: err.message });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [url]);
+
+  return state;
+}

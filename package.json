@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --ink: #0d0d0d;
+  --paper: #f2f1ed;
+  --accent: #ff4d1c;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #0d0d0d33 transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  cursor: none;
+}
+
+@media (max-width: 767px), (hover: none) {
+  body {
+    cursor: auto;
+  }
+}
+
+.font-display {
+  font-family: "Unbounded", "Inter", system-ui, sans-serif;
+}
+
+/* Custom cursor */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(13, 13, 13, 0.35);
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), width 0.2s ease, height 0.2s ease, border-color 0.2s ease;
+}
+
+.cursor-hover .cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+.cursor-hover .cursor-ring {
+  width: 56px;
+  height: 56px;
+  border-color: var(--accent);
+}
+
+/* Map styling */
+.map-grayscale .leaflet-tile-pane {
+  filter: grayscale(0.4) contrast(1.05) brightness(1.02);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  border: 1px solid rgba(13, 13, 13, 0.1);
+}
+
+.leaflet-popup-tip {
+  border: 1px solid rgba(13, 13, 13, 0.1);
+}
+
+.marker-pin {
+  border-radius: 999px 999px 999px 2px;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.5);
+  border: 2px solid #f2f1ed;
+}
+
+.marker-pin span {
+  transform: rotate(-45deg);
+}
+
+.marker-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  animation: pulse 1.8s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}

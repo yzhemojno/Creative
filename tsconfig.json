@@ -1,0 +1,25 @@
+export type MarkerType = "static" | "digital";
+export type MarkerStatus = "available" | "booked";
+
+/**
+ * Маркер рекламной поверхности на карте.
+ * Привязывается ИСКЛЮЧИТЕЛЬНО через географические координаты (lat/lng),
+ * что позволяет редактировать местоположение прямо в JSON-файле
+ * без пересборки проекта.
+ */
+export interface MapMarker {
+  id: string;
+  type: MarkerType;
+  lat: number;
+  lng: number;
+  address: string;
+  format: string;
+  district: string;
+  traffic: string;
+  status: MarkerStatus;
+}
+
+export interface MarkersData {
+  center: { lat: number; lng: number };
+  markers: MapMarker[];
+}

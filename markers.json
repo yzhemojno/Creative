@@ -1,0 +1,63 @@
+<?php
+/**
+ * Простой обработчик формы обратной связи.
+ * Файл лежит рядом с index.html и не требует Node.js / сборки —
+ * подходит для любого статического хостинга с поддержкой PHP.
+ *
+ * Настройте адрес получателя в переменной $to и (при необходимости)
+ * заголовки/защиту от спама ниже.
+ */
+
+header('Content-Type: application/json; charset=utf-8');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['ok' => false, 'error' => 'method_not_allowed']);
+    exit;
+}
+
+$raw = file_get_contents('php://input');
+$data = json_decode($raw, true);
+if (!is_array($data)) {
+    $data = $_POST;
+}
+
+$name = trim(strip_tags($data['name'] ?? ''));
+$phone = trim(strip_tags($data['phone'] ?? ''));
+$email = trim(strip_tags($data['email'] ?? ''));
+$message = trim(strip_tags($data['message'] ?? ''));
+$honeypot = trim($data['website'] ?? ''); // скрытое поле-ловушка от ботов
+
+if ($honeypot !== '') {
+    // Похоже на бота — тихо отвечаем "успехом", ничего не отправляя.
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+if ($name === '' || ($phone === '' && $email === '')) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'error' => 'validation']);
+    exit;
+}
+
+$to = 'info@example.com'; // <-- укажите реальный email компании
+$subject = 'Новая заявка с сайта';
+$body = "Имя: {$name}\nТелефон: {$phone}\nEmail: {$email}\n\nСообщение:\n{$message}\n";
+$fromEmail = 'noreply@' . preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'example.com');
+$headers = "From: {$fromEmail}\r\nReply-To: " . ($email !== '' ? $email : $fromEmail) . "\r\nContent-Type: text/plain; charset=utf-8";
+
+$sent = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+
+// Дополнительно логируем заявку в файл — на случай, если mail() не настроен на хостинге.
+$logLine = date('Y-m-d H:i:s') . " | {$name} | {$phone} | {$email} | " . str_replace(["\r", "\n"], ' ', $message) . PHP_EOL;
+@file_put_contents(__DIR__ . '/leads.log', $logLine, FILE_APPEND | LOCK_EX);
+
+echo json_encode(['ok' => true, 'mail_sent' => (bool) $sent]);
